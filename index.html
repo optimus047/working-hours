@@ -20,7 +20,7 @@
         background: white;
         padding: 30px;
         border-radius: 16px;
-        width: 420px;
+        width: 450px;
         box-shadow: 0 15px 35px rgba(0,0,0,0.2);
     }
 
@@ -35,10 +35,15 @@
         font-size: 14px;
     }
 
-    input {
-        width: 100%;
-        padding: 10px;
+    .time-group {
+        display: flex;
+        gap: 10px;
         margin: 8px 0 15px 0;
+    }
+
+    .time-group input {
+        width: 50%;
+        padding: 10px;
         border-radius: 8px;
         border: 1px solid #ddd;
         font-size: 14px;
@@ -83,10 +88,16 @@
     <h2>Working Hours Calculator</h2>
 
     <label>Expected Monthly Working Hours</label>
-    <input type="number" id="expectedHours" placeholder="e.g. 176">
+    <div class="time-group">
+        <input type="number" id="expectedHours" placeholder="Hours (e.g. 170)">
+        <input type="number" id="expectedMinutes" placeholder="Minutes (e.g. 0)">
+    </div>
 
     <label>Actual Hours Completed Till Yesterday</label>
-    <input type="number" id="actualHours" placeholder="e.g. 92">
+    <div class="time-group">
+        <input type="number" id="actualHours" placeholder="Hours">
+        <input type="number" id="actualMinutes" placeholder="Minutes">
+    </div>
 
     <button onclick="calculateHours()">Calculate</button>
 
@@ -94,56 +105,60 @@
 </div>
 
 <script>
+
+function minutesToHHMM(totalMinutes) {
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = Math.round(totalMinutes % 60);
+    return `${hours}h ${minutes}m`;
+}
+
 function calculateHours() {
 
-    const expected = parseFloat(document.getElementById("expectedHours").value);
-    const actual = parseFloat(document.getElementById("actualHours").value);
+    const expH = parseInt(document.getElementById("expectedHours").value) || 0;
+    const expM = parseInt(document.getElementById("expectedMinutes").value) || 0;
 
-    if (isNaN(expected) || isNaN(actual)) {
-        alert("Please enter valid numbers.");
-        return;
-    }
+    const actH = parseInt(document.getElementById("actualHours").value) || 0;
+    const actM = parseInt(document.getElementById("actualMinutes").value) || 0;
+
+    const expectedTotal = expH * 60 + expM;
+    const actualTotal = actH * 60 + actM;
 
     const now = new Date();
-
-    // Lock to current month/year (Feb 2026 in your case)
     const year = now.getFullYear();
     const month = now.getMonth();
-
-    // Normalize today to midnight
     const today = new Date(year, month, now.getDate());
-
-    // Last day of current month at midnight
     const lastDay = new Date(year, month + 1, 0);
 
     let remainingWorkingDays = 0;
     let currentDate = new Date(today);
 
     while (currentDate <= lastDay) {
-        const day = currentDate.getDay(); // 0 = Sunday
-        if (day !== 0) { // Exclude Sundays only
+        const day = currentDate.getDay();
+        if (day !== 0) { // Exclude Sundays
             remainingWorkingDays++;
         }
         currentDate.setDate(currentDate.getDate() + 1);
     }
 
-    const remainingHours = expected - actual;
-    const dailyAverage = remainingWorkingDays > 0 
-        ? remainingHours / remainingWorkingDays 
+    const remainingMinutes = expectedTotal - actualTotal;
+
+    const dailyAverageMinutes = remainingWorkingDays > 0
+        ? remainingMinutes / remainingWorkingDays
         : 0;
 
     const outputDiv = document.getElementById("output");
     outputDiv.style.display = "block";
 
     outputDiv.innerHTML = `
-        Total Remaining Hours: 
-        <span class="highlight">${remainingHours.toFixed(2)}</span><br>
-        Remaining Working Days (incl. today, excluding Sundays): 
+        Total Remaining Hours:
+        <span class="highlight">${minutesToHHMM(remainingMinutes)}</span><br>
+        Remaining Working Days (incl. today, excluding Sundays):
         <span class="highlight">${remainingWorkingDays}</span><br>
-        Required Daily Average Hours: 
-        <span class="highlight">${dailyAverage.toFixed(2)}</span>
+        Required Daily Average:
+        <span class="highlight">${minutesToHHMM(dailyAverageMinutes)}</span>
     `;
 }
+
 </script>
 
 </body>
