@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monthly Working Hours Tracker</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .card {
+        background: white;
+        padding: 30px;
+        border-radius: 16px;
+        width: 420px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #333;
+    }
+
+    label {
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    input {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0 15px 0;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        font-size: 14px;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        background: #667eea;
+        color: white;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #5a67d8;
+    }
+
+    .results {
+        margin-top: 20px;
+        padding: 15px;
+        background: #f7f8fc;
+        border-radius: 10px;
+        font-size: 14px;
+        line-height: 1.6;
+        display: none;
+    }
+
+    .highlight {
+        font-weight: bold;
+        color: #667eea;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>Working Hours Calculator</h2>
+
+    <label>Expected Monthly Working Hours</label>
+    <input type="number" id="expectedHours" placeholder="e.g. 176">
+
+    <label>Actual Hours Completed Till Yesterday</label>
+    <input type="number" id="actualHours" placeholder="e.g. 92">
+
+    <button onclick="calculateHours()">Calculate</button>
+
+    <div class="results" id="output"></div>
+</div>
+
+<script>
+function calculateHours() {
+
+    const expected = parseFloat(document.getElementById("expectedHours").value);
+    const actual = parseFloat(document.getElementById("actualHours").value);
+
+    if (isNaN(expected) || isNaN(actual)) {
+        alert("Please enter valid numbers.");
+        return;
+    }
+
+    const now = new Date();
+
+    // Lock to current month/year (Feb 2026 in your case)
+    const year = now.getFullYear();
+    const month = now.getMonth();
+
+    // Normalize today to midnight
+    const today = new Date(year, month, now.getDate());
+
+    // Last day of current month at midnight
+    const lastDay = new Date(year, month + 1, 0);
+
+    let remainingWorkingDays = 0;
+    let currentDate = new Date(today);
+
+    while (currentDate <= lastDay) {
+        const day = currentDate.getDay(); // 0 = Sunday
+        if (day !== 0) { // Exclude Sundays only
+            remainingWorkingDays++;
+        }
+        currentDate.setDate(currentDate.getDate() + 1);
+    }
+
+    const remainingHours = expected - actual;
+    const dailyAverage = remainingWorkingDays > 0 
+        ? remainingHours / remainingWorkingDays 
+        : 0;
+
+    const outputDiv = document.getElementById("output");
+    outputDiv.style.display = "block";
+
+    outputDiv.innerHTML = `
+        Total Remaining Hours: 
+        <span class="highlight">${remainingHours.toFixed(2)}</span><br>
+        Remaining Working Days (incl. today, excluding Sundays): 
+        <span class="highlight">${remainingWorkingDays}</span><br>
+        Required Daily Average Hours: 
+        <span class="highlight">${dailyAverage.toFixed(2)}</span>
+    `;
+}
+</script>
+
+</body>
+</html>
